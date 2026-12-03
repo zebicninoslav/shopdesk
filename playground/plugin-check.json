@@ -1,0 +1,34 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "ShopDesk: Plugin Check",
+		"description": "Runs the official WordPress.org Plugin Check against ShopDesk, using the same files that go into the WordPress.org zip.",
+		"author": "zebicninoslav",
+		"categories": [ "Developer" ]
+	},
+	"landingPage": "/wp-admin/tools.php?page=plugin-check",
+	"preferredVersions": { "php": "8.3", "wp": "latest" },
+	"features": { "networking": true },
+	"steps": [
+		{ "step": "login", "username": "admin", "password": "password" },
+		{
+			"step": "installPlugin",
+			"pluginData": { "resource": "wordpress.org/plugins", "slug": "woocommerce" },
+			"options": { "activate": true }
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": { "resource": "wordpress.org/plugins", "slug": "plugin-check" },
+			"options": { "activate": true }
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": { "resource": "git:directory", "url": "https://github.com/zebicninoslav/shopdesk", "ref": "main", "path": "/" },
+			"options": { "activate": true, "targetFolderName": "shopdesk" }
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; foreach ( array( 'playground', 'scripts', 'docs', '.github' ) as $d ) { $p = WP_PLUGIN_DIR . '/shopdesk/' . $d; if ( is_dir( $p ) ) { $it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $p, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST ); foreach ( $it as $f ) { $f->isDir() ? rmdir( $f ) : unlink( $f ); } rmdir( $p ); } } foreach ( array( 'README.md', 'package.json', '.distignore', '.gitignore' ) as $f ) { @unlink( WP_PLUGIN_DIR . '/shopdesk/' . $f ); }"
+		}
+	]
+}

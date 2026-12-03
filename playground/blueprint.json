@@ -1,0 +1,29 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "ShopDesk demo",
+		"description": "A simple store dashboard for WooCommerce: sales, orders to ship, low stock and best sellers on one calm page.",
+		"author": "zebicninoslav",
+		"categories": [ "WooCommerce", "Admin" ]
+	},
+	"landingPage": "/wp-admin/admin.php?page=shopdesk",
+	"preferredVersions": { "php": "8.3", "wp": "latest" },
+	"features": { "networking": true },
+	"steps": [
+		{ "step": "login", "username": "admin", "password": "password" },
+		{
+			"step": "installPlugin",
+			"pluginData": { "resource": "wordpress.org/plugins", "slug": "woocommerce" },
+			"options": { "activate": true }
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": { "resource": "git:directory", "url": "https://github.com/zebicninoslav/shopdesk", "ref": "main", "path": "/" },
+			"options": { "activate": true }
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; foreach ( glob( WP_PLUGIN_DIR . '/*/playground/setup.php' ) as $f ) { if ( false !== strpos( file_get_contents( $f ), '@package ShopDesk' ) ) { require $f; } }"
+		}
+	]
+}

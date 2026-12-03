@@ -1,0 +1,17 @@
+{
+	"name": "shopdesk",
+	"version": "1.0.0",
+	"description": "Simple store dashboard for WooCommerce.",
+	"author": "Ninoslav Zebic",
+	"license": "GPL-2.0-or-later",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "node scripts/build.mjs",
+		"start": "node scripts/build.mjs --watch",
+		"zip": "node scripts/zip.mjs"
+	},
+	"devDependencies": {
+		"esbuild": "^0.24.0"
+	}
+}

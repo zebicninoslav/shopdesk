@@ -1,0 +1,127 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "ShopDesk preview",
+		"description": "ShopDesk with a demo store: sample products, low stock and two months of orders.",
+		"author": "zebicninoslav",
+		"categories": [
+			"WooCommerce",
+			"Admin"
+		]
+	},
+	"landingPage": "/wp-admin/admin.php?page=shopdesk",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"features": {
+		"networking": true
+	},
+	"steps": [
+		{
+			"step": "login",
+			"username": "admin",
+			"password": "password"
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "woocommerce"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "shopdesk"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "mkdir",
+			"path": "/wordpress/shopdesk-demo/images"
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/shopdesk-demo/setup.php",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/setup.php"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/shopdesk-demo/images/drina-wobbler.jpg",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/images/drina-wobbler.jpg"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/shopdesk-demo/images/glider-pike.jpg",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/images/glider-pike.jpg"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/shopdesk-demo/images/topwater-popper.jpg",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/images/topwater-popper.jpg"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/shopdesk-demo/images/jerkbait-roach.jpg",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/images/jerkbait-roach.jpg"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/shopdesk-demo/images/crankbait-perch.jpg",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/images/crankbait-perch.jpg"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/shopdesk-demo/images/swimbait-trout.jpg",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/images/swimbait-trout.jpg"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/shopdesk-demo/images/minnow-silver.jpg",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/images/minnow-silver.jpg"
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/shopdesk-demo/images/gift-card.jpg",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/images/gift-card.jpg"
+			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/shopdesk-demo/setup.php';"
+		}
+	]
+}
