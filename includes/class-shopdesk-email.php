@@ -98,7 +98,7 @@ final class ShopDesk_Email {
 			'totals' => ShopDesk_Stats::finish_totals( $totals ),
 			'top'    => ShopDesk_Stats::top_products( $products, 3 ),
 			'orders' => ShopDesk_Stats::orders_to_handle(),
-			'stock'  => ShopDesk_Stats::low_stock(),
+			'stock'  => ShopDesk_Stats::low_stock( false ), // Sent to the store owner by cron, with no logged-in user.
 		);
 	}
 

@@ -75,7 +75,9 @@ In **ShopDesk → Settings** choose which roles use ShopDesk (Shop Manager by de
 
 = Privacy =
 
-ShopDesk does not send any data anywhere. It makes no external requests, has no tracking and adds no front-end code. The optional daily email is sent by your own site, to the addresses you enter.
+ShopDesk does not connect to any external service: it makes no remote requests, has no tracking and adds no code to your shop's front end.
+
+The only data that leaves the site is the optional daily summary email, which is off by default. If you turn it on, your own site sends it with WordPress's mail function, only to the email addresses you enter in ShopDesk → Settings. It contains store figures: yesterday's sales total and number of orders, the best-selling products, how many orders are waiting to be shipped and which products are low in stock. It contains no customer names, addresses or other personal data.
 
 = Source code =
 

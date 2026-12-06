@@ -136,7 +136,17 @@ final class ShopDesk_Rest {
 	 * @return WP_REST_Response
 	 */
 	public static function get_overview( WP_REST_Request $request ) {
-		$response = rest_ensure_response( ShopDesk_Stats::overview( $request['range'] ) );
+		$data = ShopDesk_Stats::overview( $request['range'] );
+		// Sales are cached for the whole shop; private products are only listed
+		// for people who may read them.
+		$data['sales']['topProducts'] = ShopDesk_Stats::visible_top_products( $data['sales']['topProducts'] );
+		// Report access shows totals and counts; customer names and order
+		// details need order access, as on the Orders screen.
+		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+			$data['orders']['items']  = array();
+			$data['orders']['hidden'] = true;
+		}
+		$response = rest_ensure_response( $data );
 		$response->header( 'Cache-Control', 'no-store' );
 		return $response;
 	}

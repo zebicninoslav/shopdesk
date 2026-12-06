@@ -391,6 +391,40 @@ final class ShopDesk_Stats {
 	}
 
 	/**
+	 * Whether the current user may see a product's name, SKU and stock.
+	 * Published products are public; private and draft ones need the
+	 * read_product capability, checked on the parent for variations.
+	 *
+	 * @param WC_Product|int $product Product, variation or ID.
+	 * @return bool
+	 */
+	public static function can_see_product( $product ) {
+		$product = $product instanceof WC_Product ? $product : wc_get_product( absint( $product ) );
+		if ( ! $product ) {
+			return true; // Deleted products only appear by the name stored in old orders.
+		}
+		$id = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+		return 'publish' === get_post_status( $id ) || current_user_can( 'read_product', $id );
+	}
+
+	/**
+	 * Removes best sellers the current user may not see.
+	 *
+	 * @param array $rows Rows from top_products().
+	 * @return array
+	 */
+	public static function visible_top_products( array $rows ) {
+		return array_values(
+			array_filter(
+				$rows,
+				static function ( $row ) {
+					return $row['id'] <= 0 || self::can_see_product( (int) $row['id'] );
+				}
+			)
+		);
+	}
+
+	/**
 	 * Orders that need the owner's attention: paid and waiting to ship, or waiting for payment.
 	 * Not cached, so the list is always current.
 	 *
@@ -451,13 +485,17 @@ final class ShopDesk_Stats {
 	 *
 	 * @return array
 	 */
-	public static function low_stock() {
+	public static function low_stock( $for_current_user = true ) {
 		$threshold = absint( get_option( 'woocommerce_notify_low_stock_amount', 2 ) );
+		$statuses  = array( 'publish' );
+		if ( ! $for_current_user || current_user_can( 'read_private_products' ) ) {
+			$statuses[] = 'private';
+		}
 
 		$query = new WP_Query(
 			array(
 				'post_type'              => array( 'product', 'product_variation' ),
-				'post_status'            => array( 'publish', 'private' ),
+				'post_status'            => $statuses,
 				'posts_per_page'         => 6,
 				'fields'                 => 'ids',
 				'update_post_term_cache' => false,
@@ -482,10 +520,16 @@ final class ShopDesk_Stats {
 			)
 		);
 
-		$items = array();
+		$items  = array();
+		$hidden = 0;
 		foreach ( $query->posts as $id ) {
 			$product = wc_get_product( $id );
 			if ( ! $product || ! $product->managing_stock() ) {
+				continue;
+			}
+			// A variation is published even when its parent product is private.
+			if ( $for_current_user && ! self::can_see_product( $product ) ) {
+				++$hidden;
 				continue;
 			}
 			$items[] = self::stock_summary( $product );
@@ -493,7 +537,7 @@ final class ShopDesk_Stats {
 
 		return array(
 			'threshold' => $threshold,
-			'count'     => (int) $query->found_posts,
+			'count'     => max( count( $items ), (int) $query->found_posts - $hidden ),
 			'items'     => $items,
 			'listUrl'   => admin_url( 'admin.php?page=shopdesk-products&filter=low' ),
 		);

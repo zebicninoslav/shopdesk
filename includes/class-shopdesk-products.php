@@ -200,9 +200,14 @@ final class ShopDesk_Products {
 		$filter = in_array( $request['filter'], self::STOCK, true ) ? $request['filter'] : 'all';
 		$page   = max( 1, absint( $request['page'] ) );
 
+		$statuses = 'draft' === $filter ? array( 'draft', 'pending' ) : array( 'publish', 'draft', 'pending' );
+		if ( 'draft' !== $filter && current_user_can( 'read_private_products' ) ) {
+			$statuses[] = 'private';
+		}
+
 		$args = array(
 			'post_type'      => 'product',
-			'post_status'    => 'draft' === $filter ? array( 'draft', 'pending' ) : array( 'publish', 'draft', 'pending', 'private' ),
+			'post_status'    => $statuses,
 			'posts_per_page' => self::PER_PAGE,
 			'paged'          => $page,
 			'fields'         => 'ids',
@@ -211,6 +216,12 @@ final class ShopDesk_Products {
 				'ID'   => 'DESC',
 			),
 		);
+
+		// Without edit_others_products a user only works on their own products
+		// (including their own drafts), like on the WooCommerce Products screen.
+		if ( ! current_user_can( 'edit_others_products' ) ) {
+			$args['author'] = get_current_user_id();
+		}
 
 		$search = trim( (string) $request['search'] );
 		if ( '' !== $search ) {

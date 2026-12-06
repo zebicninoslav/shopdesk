@@ -92,7 +92,7 @@ final class ShopDesk_Orders {
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( __CLASS__, 'rest_detail' ),
-				'permission_callback' => array( __CLASS__, 'can_manage' ),
+				'permission_callback' => array( __CLASS__, 'can_read_order' ),
 			)
 		);
 
@@ -102,7 +102,7 @@ final class ShopDesk_Orders {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( __CLASS__, 'rest_status' ),
-				'permission_callback' => array( __CLASS__, 'can_manage' ),
+				'permission_callback' => array( __CLASS__, 'can_edit_order' ),
 				'args'                => array(
 					'status'   => array(
 						'type'     => 'string',
@@ -131,7 +131,7 @@ final class ShopDesk_Orders {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( __CLASS__, 'rest_add_note' ),
-				'permission_callback' => array( __CLASS__, 'can_manage' ),
+				'permission_callback' => array( __CLASS__, 'can_edit_order' ),
 				'args'                => array(
 					'note'     => array(
 						'type'              => 'string',
@@ -156,6 +156,50 @@ final class ShopDesk_Orders {
 	 */
 	public static function can_manage() {
 		return current_user_can( 'edit_shop_orders' );
+	}
+
+	/**
+	 * Permission to view one order, checked against that order.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return bool
+	 */
+	public static function can_read_order( WP_REST_Request $request ) {
+		return self::user_can_order( absint( $request['id'] ), 'read' );
+	}
+
+	/**
+	 * Permission to change one order (status, notes, emails to the customer),
+	 * checked against that order.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return bool
+	 */
+	public static function can_edit_order( WP_REST_Request $request ) {
+		return self::user_can_order( absint( $request['id'] ), 'edit' );
+	}
+
+	/**
+	 * Checks a capability for a specific order the same way the WooCommerce
+	 * REST API does, so it works with and without HPOS.
+	 *
+	 * @param int    $order_id Order ID.
+	 * @param string $context  'read' or 'edit'.
+	 * @return bool
+	 */
+	private static function user_can_order( $order_id, $context ) {
+		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+			return false;
+		}
+		$order = wc_get_order( $order_id );
+		if ( ! $order instanceof WC_Order ) {
+			// The callback answers with a clear 404.
+			return true;
+		}
+		if ( function_exists( 'wc_rest_check_post_permissions' ) ) {
+			return (bool) wc_rest_check_post_permissions( 'shop_order', $context, $order->get_id() );
+		}
+		return current_user_can( 'read' === $context ? 'read_shop_order' : 'edit_shop_order', $order->get_id() );
 	}
 
 	/**
@@ -489,7 +533,7 @@ final class ShopDesk_Orders {
 		$order_id = isset( $_GET['order'] ) ? absint( $_GET['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified below.
 		check_admin_referer( self::SLIP_ACTION . '_' . $order_id );
 
-		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( ! self::user_can_order( $order_id, 'read' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to print this packing slip.', 'shopdesk' ), 403 );
 		}
 

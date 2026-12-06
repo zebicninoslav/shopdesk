@@ -47,7 +47,7 @@ final class ShopDesk_Admin {
 	}
 
 	/**
-	 * Adds ShopDesk right below the Dashboard, its screens and Settings.
+	 * Adds ShopDesk next to the WooCommerce menus, with its screens and Settings.
 	 */
 	public static function register_menu() {
 		// The count goes on the Orders item: a count in the top-level title would change the screen IDs.
@@ -60,7 +60,7 @@ final class ShopDesk_Admin {
 			self::SLUG,
 			array( __CLASS__, 'render' ),
 			'dashicons-store',
-			'2.1'
+			'58.5'
 		);
 
 		foreach ( self::views() as $view => $page ) {

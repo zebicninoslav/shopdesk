@@ -65,7 +65,9 @@ export default function OrdersCard( { orders, onComplete } ) {
 				</span>
 			</header>
 
-			{ orders.items.length === 0 ? (
+			{ orders.hidden ? (
+				<p className="sd-muted">{ __( 'Order details are shown to people who can manage orders.', 'shopdesk' ) }</p>
+			) : orders.items.length === 0 ? (
 				<div className="sd-empty">
 					<span className="sd-empty__icon">
 						<Icon name="check" size={ 22 } />
@@ -113,6 +115,7 @@ export default function OrdersCard( { orders, onComplete } ) {
 				</ul>
 			) }
 
+			{ ! orders.hidden && (
 			<footer className="sd-card__footer">
 				{ orders.onHold > 0 && (
 					<a className="sd-link sd-link--warning" href={ orders.onHoldUrl }>
@@ -128,6 +131,7 @@ export default function OrdersCard( { orders, onComplete } ) {
 					{ __( 'See all orders to ship', 'shopdesk' ) }
 				</a>
 			</footer>
+			) }
 		</section>
 	);
 }

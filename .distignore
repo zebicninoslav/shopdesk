@@ -1,0 +1,13 @@
+/.git
+/.github
+/.gitignore
+/.distignore
+/node_modules
+/playground
+/scripts
+/docs
+/wporg-assets
+/package.json
+/package-lock.json
+/README.md
+/shopdesk.zip

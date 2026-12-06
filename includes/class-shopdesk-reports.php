@@ -95,6 +95,8 @@ final class ShopDesk_Reports {
 			}
 		);
 
+		$data['topProducts'] = ShopDesk_Stats::visible_top_products( $data['topProducts'] );
+
 		$data['exportUrl'] = wp_nonce_url(
 			add_query_arg(
 				array(
