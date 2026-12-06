@@ -45,7 +45,7 @@
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "url",
-				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/shopdesk.zip"
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/690f29f7a8fa301c261145ea33c1f95239f32dc4/playground/shopdesk.zip"
 			},
 			"options": {
 				"activate": true
@@ -56,7 +56,7 @@
 			"path": "/wordpress/shopdesk-demo-setup.php",
 			"data": {
 				"resource": "url",
-				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/setup.php"
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/690f29f7a8fa301c261145ea33c1f95239f32dc4/playground/setup.php"
 			}
 		},
 		{
