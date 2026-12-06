@@ -97,15 +97,14 @@ final class ShopDesk_Reports {
 
 		$data['topProducts'] = ShopDesk_Stats::visible_top_products( $data['topProducts'] );
 
-		$data['exportUrl'] = wp_nonce_url(
-			add_query_arg(
-				array(
-					'action' => self::EXPORT_ACTION,
-					'range'  => $range,
-				),
-				admin_url( 'admin-post.php' )
+		// Raw URL (not wp_nonce_url, which HTML-escapes "&"): the dashboard uses it from JavaScript.
+		$data['exportUrl'] = add_query_arg(
+			array(
+				'action'   => self::EXPORT_ACTION,
+				'range'    => $range,
+				'_wpnonce' => wp_create_nonce( self::EXPORT_ACTION ),
 			),
-			self::EXPORT_ACTION
+			admin_url( 'admin-post.php' )
 		);
 
 		return rest_ensure_response( $data );

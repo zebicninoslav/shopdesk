@@ -514,15 +514,15 @@ final class ShopDesk_Orders {
 	 * @return string
 	 */
 	public static function slip_url( $order_id ) {
-		return wp_nonce_url(
-			add_query_arg(
-				array(
-					'action' => self::SLIP_ACTION,
-					'order'  => absint( $order_id ),
-				),
-				admin_url( 'admin-post.php' )
+		// Not wp_nonce_url(): it HTML-escapes "&" to "&amp;", which breaks the
+		// link when it is used from JavaScript.
+		return add_query_arg(
+			array(
+				'action'   => self::SLIP_ACTION,
+				'order'    => absint( $order_id ),
+				'_wpnonce' => wp_create_nonce( self::SLIP_ACTION . '_' . absint( $order_id ) ),
 			),
-			self::SLIP_ACTION . '_' . absint( $order_id )
+			admin_url( 'admin-post.php' )
 		);
 	}
 

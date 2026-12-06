@@ -226,7 +226,14 @@ final class ShopDesk_Simple_Mode {
 	 * @return string
 	 */
 	public static function toggle_url() {
-		return wp_nonce_url( admin_url( 'admin-post.php?action=' . self::ACTION ), self::ACTION );
+		// Raw URL (not wp_nonce_url, which HTML-escapes "&"): it is also used from JavaScript.
+		return add_query_arg(
+			array(
+				'action'   => self::ACTION,
+				'_wpnonce' => wp_create_nonce( self::ACTION ),
+			),
+			admin_url( 'admin-post.php' )
+		);
 	}
 
 	/**
