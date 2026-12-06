@@ -2,7 +2,7 @@
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"meta": {
 		"title": "ShopDesk: debug test",
-		"description": "ShopDesk with demo data and WP_DEBUG on, for testing before a release.",
+		"description": "Installs the WordPress.org zip of ShopDesk with demo data and WP_DEBUG on, for testing before a release.",
 		"author": "zebicninoslav",
 		"categories": [
 			"Developer"
@@ -44,18 +44,24 @@
 		{
 			"step": "installPlugin",
 			"pluginData": {
-				"resource": "git:directory",
-				"url": "https://github.com/zebicninoslav/shopdesk",
-				"ref": "main",
-				"path": "/"
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/shopdesk.zip"
 			},
 			"options": {
 				"activate": true
 			}
 		},
 		{
+			"step": "writeFile",
+			"path": "/wordpress/shopdesk-demo-setup.php",
+			"data": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/zebicninoslav/shopdesk/main/playground/setup.php"
+			}
+		},
+		{
 			"step": "runPHP",
-			"code": "<?php require '/wordpress/wp-load.php'; foreach ( glob( WP_PLUGIN_DIR . '/*/playground/setup.php' ) as $f ) { if ( false !== strpos( file_get_contents( $f ), '@package ShopDesk' ) ) { require $f; } }"
+			"code": "<?php require '/wordpress/shopdesk-demo-setup.php';"
 		}
 	]
 }
